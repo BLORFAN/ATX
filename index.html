@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alimentation ATX 500W - Visualisation des Tensions</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #1a1a2e;
+            color: #e6e6e6;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: #162447;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            flex-grow: 1;
+        }
+        
+        h1, h2, h3 {
+            color: #4cc9f0;
+            text-align: center;
+        }
+        
+        h1 {
+            border-bottom: 2px solid #4cc9f0;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .section {
+            background-color: #1f4068;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-left: 5px solid #4cc9f0;
+        }
+        
+        .warning {
+            background-color: #3a1c1c;
+            border-left: 5px solid #e43f5a;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        
+        .warning h3 {
+            color: #e43f5a;
+            margin-top: 0;
+        }
+        
+        .connector-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            gap: 40px;
+            margin: 40px 0;
+        }
+        
+        .connector {
+            background-color: #2d3047;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 500px;
+        }
+        
+        .connector-title {
+            text-align: center;
+            color: #f0a500;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+        }
+        
+        .pin-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .pin {
+            border-radius: 5px;
+            padding: 10px 5px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.9em;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 70px;
+            position: relative;
+        }
+        
+        .pin-number {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            font-size: 0.7em;
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .pin-value {
+            font-size: 0.85em;
+            margin-top: 3px;
+        }
+        
+        .color-yellow { background-color: #ffeb3b; color: #000; }
+        .color-red { background-color: #f44336; color: #fff; }
+        .color-orange { background-color: #ff9800; color: #000; }
+        .color-black { background-color: #333; color: #fff; }
+        .color-green { background-color: #4caf50; color: #000; }
+        .color-purple { background-color: #9c27b0; color: #fff; }
+        .color-blue { background-color: #2196f3; color: #000; }
+        .color-gray { background-color: #9e9e9e; color: #000; }
+        
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-right: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+            margin-right: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .instructions {
+            background-color: #1b1b2f;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+            border: 1px solid #4cc9f0;
+        }
+        
+        .step {
+            display: flex;
+            margin-bottom: 15px;
+            align-items: flex-start;
+        }
+        
+        .step-number {
+            background-color: #4cc9f0;
+            color: #000;
+            font-weight: bold;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        
+        .connector-diagram {
+            display: flex;
+            justify-content: center;
+            margin: 30px 0;
+        }
+        
+        .jumper-demo {
+            background-color: #2d3047;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .jumper-visual {
+            display: inline-block;
+            position: relative;
+            width: 200px;
+            height: 60px;
+            background-color: #3a3a5d;
+            border-radius: 5px;
+            padding: 10px;
+            margin: 20px 0;
+        }
+        
+        .jumper-pin {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .jumper-pin-16 {
+            background-color: #4caf50;
+            left: 30px;
+            top: 10px;
+        }
+        
+        .jumper-pin-17 {
+            background-color: #333;
+            right: 30px;
+            top: 10px;
+        }
+        
+        .jumper-wire {
+            position: absolute;
+            top: 30px;
+            left: 70px;
+            width: 60px;
+            height: 5px;
+            background-color: #ff9800;
+        }
+        
+        .voltage-display {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+        
+        .voltage-card {
+            background-color: #1f4068;
+            border-radius: 8px;
+            padding: 20px;
+            width: 180px;
+            text-align: center;
+            margin: 10px;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .voltage-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(76, 201, 240, 0.3);
+            color: #8a8a8a;
+            font-style: italic;
+            font-size: 0.9em;
+        }
+        
+        .signature {
+            color: #4cc9f0;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-top: 5px;
+            letter-spacing: 1px;
+        }
+        
+        @media (max-width: 768px) {
+            .pin-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .connector-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .connector {
+                width: 100%;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .pin-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Alimentation ATX 500W - Visualisation des Connecteurs et Tensions</h1>
+        
+        <div class="section">
+            <h2>Présentation de l'Alimentation ATX</h2>
+            <p>Cette visualisation montre les connecteurs principaux d'une alimentation PC de 500W conforme aux standards ATX/EPS. Chaque broche est représentée avec sa couleur de fil standard et ses caractéristiques électriques.</p>
+        </div>
+        
+        <div class="warning">
+            <h3>⚠️ AVERTISSEMENT DE SÉCURITÉ</h3>
+            <p>Manipuler une alimentation ATX présente des risques d'électrocution. Débranchez toujours l'alimentation du secteur avant de connecter/déconnecter des câbles. Ne travaillez jamais sur une alimentation ouverte. Les condensateurs peuvent conserver une charge mortelle même après débranchement.</p>
+        </div>
+        
+        <div class="connector-container">
+            <div class="connector">
+                <div class="connector-title">Connecteur ATX 24 broches (Carte Mère)</div>
+                <div class="pin-grid" id="atx-24pin">
+                    <!-- Les broches seront générées par JavaScript -->
+                </div>
+                <div class="instructions">
+                    <h3>Comment démarrer l'alimentation sans ordinateur ?</h3>
+                    <p>Pour démarrer l'alimentation ATX sans carte mère, vous devez court-circuiter la broche <strong>PS_ON# (broche 16, fil vert)</strong> avec une broche <strong>COM/Masse (broche noire, ex: 15, 17, 18)</strong>.</p>
+                    
+                    <div class="jumper-demo">
+                        <h4>Méthode du trombone :</h4>
+                        <div class="jumper-visual">
+                            <div class="jumper-pin jumper-pin-16">16<br>(PS_ON#)</div>
+                            <div class="jumper-pin jumper-pin-17">17<br>(COM)</div>
+                            <div class="jumper-wire"></div>
+                        </div>
+                        <p>Insérez un trombone déplié entre la broche 16 (verte) et la broche 17 (noire) du connecteur 24 broches.</p>
+                    </div>
+                    
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div>Débranchez l'alimentation de tout composant et du secteur</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div>Préparez un trombone déplié ou un fil avec deux connecteurs mâles</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div>Identifiez la broche 16 (PS_ON#, fil vert) et une broche noire voisine (COM, ex: broche 17)</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">4</div>
+                        <div>Insérez le trombone dans les deux broches pour créer un court-circuit permanent</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">5</div>
+                        <div>Branchez l'alimentation au secteur et basculez l'interrupteur arrière sur ON (I)</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">6</div>
+                        <div>Le ventilateur de l'alimentation devrait démarrer, indiquant qu'elle est active</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="connector">
+                <div class="connector-title">Connecteurs 4+4 broches EPS (CPU) et 6+2 broches PCIe (GPU)</div>
+                <div class="pin-grid" id="eps-pcie">
+                    <!-- Les broches seront générées par JavaScript -->
+                </div>
+                
+                <div class="instructions">
+                    <h3>Comment obtenir du 5V ?</h3>
+                    <p>Une fois l'alimentation démarrée (avec la méthode ci-dessus), le 5V est disponible sur :</p>
+                    
+                    <ul>
+                        <li><strong>Broches rouges</strong> du connecteur 24 broches (broches 4, 6, 21, 22, 23)</li>
+                        <li><strong>Broches rouges</strong> des connecteurs Molex (périphériques)</li>
+                        <li><strong>Broches rouges</strong> des connecteurs SATA</li>
+                    </ul>
+                    
+                    <p>Pour mesurer ou utiliser le 5V :</p>
+                    
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div>Démarrez l'alimentation avec la méthode du trombone</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div>Utilisez un multimètre en position DC Voltage (20V)</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div>Placez la sonde noire sur une broche noire (masse)</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">4</div>
+                        <div>Placez la sonde rouge sur une broche rouge (5V)</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">5</div>
+                        <div>Vous devriez mesurer environ 5V (±5%)</div>
+                    </div>
+                    
+                    <div class="voltage-display">
+                        <div class="voltage-card">
+                            <div>+12V</div>
+                            <div class="voltage-value">12.0V</div>
+                            <div>Broches jaunes</div>
+                        </div>
+                        <div class="voltage-card">
+                            <div>+5V</div>
+                            <div class="voltage-value">5.0V</div>
+                            <div>Broches rouges</div>
+                        </div>
+                        <div class="voltage-card">
+                            <div>+3.3V</div>
+                            <div class="voltage-value">3.3V</div>
+                            <div>Broches orange</div>
+                        </div>
+                        <div class="voltage-card">
+                            <div>+5VSB</div>
+                            <div class="voltage-value">5.0V</div>
+                            <div>Toujours présent</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>Légende des Couleurs</h2>
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color color-yellow"></div>
+                    <div>+12V (Jaune)</div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color color-red"></div>
+                    <div>+5V (Rouge)</div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color color-orange"></div>
+                    <div>+3.3V (Orange)</div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color color-black"></div>
+                    <div>Masse COM (Noir)</div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color color-green"></div>
+                    <div>PS_ON# (Vert)</div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color color-purple"></div>
+                    <div>+5VSB (Violet)</div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color color-blue"></div>
+                    <div>-12V (Bleu)</div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color color-gray"></div>
+                    <div>Power Good (Gris)</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="warning">
+            <h3>⚠️ PRÉCAUTIONS IMPORTANTES</h3>
+            <ul>
+                <li>Ne jamais court-circuiter d'autres broches que PS_ON# avec COM</li>
+                <li>Ne jamais ouvrir le boîtier de l'alimentation - risque de choc électrique même débranchée</li>
+                <li>Ne pas laisser l'alimentation fonctionner à vide trop longtemps (ajouter une charge si possible)</li>
+                <li>Toujours couper l'alimentation secteur avant de manipuler les connecteurs</li>
+                <li>Pour un test prolongé, ajouter une charge (ventilateur 12V, résistance, vieux disque dur)</li>
+            </ul>
+        </div>
+        
+        <div class="section">
+            <h2>Conseils Pratiques</h2>
+            <p>Pour des tests réguliers, envisagez d'acheter un <strong>testeur d'alimentation ATX</strong> (10-20€). Ces appareils se branchent directement sur les connecteurs et affichent toutes les tensions sur un écran LCD, avec des indicateurs de validité.</p>
+            <p>Le <strong>+5VSB (Standby)</strong> est disponible même sans démarrer l'alimentation (broche 9, fil violet). C'est une alimentation de veille utilisée par la carte mère pour détecter l'appui sur le bouton power.</p>
+        </div>
+        
+        <!-- Pied de page avec le crédit -->
+        <div class="footer">
+            <div>Document technique de référence - Alimentation ATX 500W</div>
+            <div class="signature">Dr. A. BLORFAN 2013-2025</div>
+            <div style="margin-top: 10px; font-size: 0.8em;">Tous droits réservés - Reproduction interdite sans autorisation</div>
+        </div>
+    </div>
+
+    <script>
+        // Données pour le connecteur ATX 24 broches
+        const atx24Pins = [
+            { number: 1, color: "orange", voltage: "+3.3V", description: "+3.3V" },
+            { number: 2, color: "orange", voltage: "+3.3V", description: "+3.3V" },
+            { number: 3, color: "black", voltage: "COM", description: "Masse" },
+            { number: 4, color: "red", voltage: "+5V", description: "+5V" },
+            { number: 5, color: "black", voltage: "COM", description: "Masse" },
+            { number: 6, color: "red", voltage: "+5V", description: "+5V" },
+            { number: 7, color: "black", voltage: "COM", description: "Masse" },
+            { number: 8, color: "gray", voltage: "PWR_OK", description: "Power Good" },
+            { number: 9, color: "purple", voltage: "+5VSB", description: "+5V Standby" },
+            { number: 10, color: "yellow", voltage: "+12V", description: "+12V" },
+            { number: 11, color: "yellow", voltage: "+12V", description: "+12V" },
+            { number: 12, color: "orange", voltage: "+3.3V", description: "+3.3V" },
+            { number: 13, color: "orange", voltage: "+3.3V", description: "+3.3V" },
+            { number: 14, color: "blue", voltage: "-12V", description: "-12V" },
+            { number: 15, color: "black", voltage: "COM", description: "Masse" },
+            { number: 16, color: "green", voltage: "PS_ON#", description: "Power On (actif bas)" },
+            { number: 17, color: "black", voltage: "COM", description: "Masse" },
+            { number: 18, color: "black", voltage: "COM", description: "Masse" },
+            { number: 19, color: "black", voltage: "COM", description: "Masse" },
+            { number: 20, color: "white", voltage: "-5V", description: "-5V (optionnel)" },
+            { number: 21, color: "red", voltage: "+5V", description: "+5V" },
+            { number: 22, color: "red", voltage: "+5V", description: "+5V" },
+            { number: 23, color: "red", voltage: "+5V", description: "+5V" },
+            { number: 24, color: "black", voltage: "COM", description: "Masse" }
+        ];
+
+        // Données pour les connecteurs EPS et PCIe
+        const epsPciePins = [
+            { number: "EPS1", color: "yellow", voltage: "+12V", description: "CPU +12V" },
+            { number: "EPS2", color: "yellow", voltage: "+12V", description: "CPU +12V" },
+            { number: "EPS3", color: "black", voltage: "COM", description: "Masse CPU" },
+            { number: "EPS4", color: "black", voltage: "COM", description: "Masse CPU" },
+            { number: "EPS5", color: "yellow", voltage: "+12V", description: "CPU +12V" },
+            { number: "EPS6", color: "yellow", voltage: "+12V", description: "CPU +12V" },
+            { number: "EPS7", color: "black", voltage: "COM", description: "Masse CPU" },
+            { number: "EPS8", color: "black", voltage: "COM", description: "Masse CPU" },
+            { number: "PCIe1", color: "yellow", voltage: "+12V", description: "GPU +12V" },
+            { number: "PCIe2", color: "yellow", voltage: "+12V", description: "GPU +12V" },
+            { number: "PCIe3", color: "yellow", voltage: "+12V", description: "GPU +12V" },
+            { number: "PCIe4", color: "black", voltage: "COM", description: "Masse GPU" },
+            { number: "PCIe5", color: "black", voltage: "COM", description: "Masse GPU" },
+            { number: "PCIe6", color: "black", voltage: "COM", description: "Masse GPU" },
+            { number: "PCIe7", color: "black", voltage: "SENSE", description: "Détection" },
+            { number: "PCIe8", color: "black", voltage: "SENSE", description: "Détection" }
+        ];
+
+        // Fonction pour créer une broche
+        function createPinElement(pinData) {
+            const pinElement = document.createElement('div');
+            pinElement.className = `pin color-${pinData.color}`;
+            
+            const pinNumber = document.createElement('div');
+            pinNumber.className = 'pin-number';
+            pinNumber.textContent = pinData.number;
+            
+            const pinVoltage = document.createElement('div');
+            pinVoltage.className = 'pin-value';
+            pinVoltage.textContent = pinData.voltage;
+            
+            const pinDesc = document.createElement('div');
+            pinDesc.className = 'pin-value';
+            pinDesc.textContent = pinData.description;
+            pinDesc.style.fontSize = '0.75em';
+            pinDesc.style.marginTop = '2px';
+            
+            pinElement.appendChild(pinNumber);
+            pinElement.appendChild(pinVoltage);
+            pinElement.appendChild(pinDesc);
+            
+            return pinElement;
+        }
+
+        // Remplir le connecteur ATX 24 broches
+        const atx24Grid = document.getElementById('atx-24pin');
+        atx24Pins.forEach(pin => {
+            atx24Grid.appendChild(createPinElement(pin));
+        });
+
+        // Remplir les connecteurs EPS/PCIe
+        const epsPcieGrid = document.getElementById('eps-pcie');
+        epsPciePins.forEach(pin => {
+            epsPcieGrid.appendChild(createPinElement(pin));
+        });
+
+        // Ajouter un effet visuel pour la broche 16 (PS_ON#)
+        document.addEventListener('DOMContentLoaded', function() {
+            // Trouver et mettre en évidence la broche 16
+            const pins = document.querySelectorAll('.pin');
+            pins.forEach(pin => {
+                const pinNumberElement = pin.querySelector('.pin-number');
+                if (pinNumberElement && pinNumberElement.textContent === '16') {
+                    pin.style.boxShadow = '0 0 10px 2px #4caf50';
+                    pin.style.border = '2px solid #4caf50';
+                    pin.style.transform = 'scale(1.05)';
+                }
+            });
+            
+            // Animation pour le démonstrateur de trombone
+            const jumperWire = document.querySelector('.jumper-wire');
+            if (jumperWire) {
+                let isOrange = true;
+                setInterval(() => {
+                    jumperWire.style.backgroundColor = isOrange ? '#ffcc00' : '#ff9800';
+                    isOrange = !isOrange;
+                }, 1000);
+            }
+            
+            // Ajouter un effet de clignotement au nom dans le footer
+            const signature = document.querySelector('.signature');
+            if (signature) {
+                let brightness = 1;
+                let increasing = false;
+                
+                setInterval(() => {
+                    if (increasing) {
+                        brightness += 0.05;
+                        if (brightness >= 1.5) increasing = false;
+                    } else {
+                        brightness -= 0.05;
+                        if (brightness <= 0.7) increasing = true;
+                    }
+                    
+                    signature.style.textShadow = `0 0 ${10 * brightness}px rgba(76, 201, 240, ${brightness * 0.7})`;
+                }, 100);
+            }
+        });
+    </script>
+</body>
+</html>
